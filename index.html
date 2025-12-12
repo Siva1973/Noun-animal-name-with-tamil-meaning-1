@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>100 Animals with Audio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { margin:0; padding:10px; font-family: Arial, sans-serif; background:#f0f6ff; }
+  h1, .subtitle, #pageInfo, .top-controls { text-align:center; }
+  h1 { margin:5px 0; font-size:1.7rem; }
+  .subtitle { font-size:0.95rem; margin-bottom:10px; color:#444; }
+  .top-controls { margin-bottom:10px; }
+  .top-controls select { padding:6px 10px; font-size:1rem; border-radius:6px; border:1px solid #90a4ae; }
+
+  #pageInfo { margin:8px 0; font-weight:bold; font-size:1rem; }
+
+  .animal-container{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+    width:100%;
+    max-width:650px;
+    margin:auto;
+  }
+
+  .animal-card{
+    background:#fff;
+    padding:12px;
+    border-radius:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
+    text-align:center;
+  }
+
+  .animal-photo{
+    width:100%;
+    height:160px;
+    object-fit:cover;
+    border-radius:12px;
+    border:2px solid #e3f2fd;
+    margin-bottom:8px;
+    background:#fff;
+  }
+
+  .animal-name{ font-size:1.25rem; font-weight:bold; margin-bottom:6px; color:#222; }
+  .animal-name-tamil{ font-size:1.05rem; margin-bottom:10px; color:#880e4f; }
+
+  .audio-btn{
+    background:#0288d1;
+    border:none;
+    color:white;
+    padding:7px 14px;
+    font-size:0.95rem;
+    border-radius:24px;
+    cursor:pointer;
+  }
+  .audio-btn:hover{ background:#0277bd; }
+  .audio-btn + .audio-btn{ margin-left:6px; }
+
+  .nav-buttons{ text-align:center; margin-top:12px; }
+  .nav-buttons button{
+    background:#3949ab;
+    color:white;
+    padding:7px 14px;
+    margin:4px;
+    border-radius:6px;
+    font-size:0.95rem;
+    border:none;
+    cursor:pointer;
+  }
+  .nav-buttons button:disabled{ background:#b0bec5; }
+
+  @media (max-width:480px){
+    .animal-photo{ height:140px; }
+  }
+</style>
+</head>
+
+<body>
+<h1>Animals – Learn Names (100)</h1>
+<p class="subtitle">
+  Click 🔊 to hear the animal name • 4 animals per page<br>
+  தமிழ் அர்த்தம் (Tamil meaning) மற்றும் தமிழ் ஒலி உடன்
+</p>
+
+<div class="top-controls">
+  Category:
+  <select id="categoryFilter">
+    <option value="All">All</option>
+    <option value="Pet">Pets</option>
+    <option value="Farm">Farm Animals</option>
+    <option value="Wild">Wild Animals</option>
+    <option value="Bird">Birds</option>
+    <option value="Sea">Sea Animals</option>
+    <option value="Insect">Insects</option>
+    <option value="Reptile">Reptiles</option>
+    <option value="Amphibian">Amphibians</option>
+    <option value="Other">Others</option>
+  </select>
+</div>
+
+<p id="pageInfo">Page 1</p>
+<div class="animal-container" id="animalContainer"></div>
+
+<div class="nav-buttons">
+  <button id="prevBtn">Previous</button>
+  <button id="nextBtn">Next</button>
+</div>
+
+<script>
+const animals = [
+  { name:"Cat", category:"Pet", tamil:"பூனை", img:"https://source.unsplash.com/600x400/?cat" },
+  { name:"Dog", category:"Pet", tamil:"நாய்", img:"https://source.unsplash.com/600x400/?dog" },
+  { name:"Cow", category:"Farm", tamil:"பசு", img:"https://source.unsplash.com/600x400/?cow" },
+  { name:"Goat", category:"Farm", tamil:"ஆடு", img:"https://source.unsplash.com/600x400/?goat" },
+  { name:"Sheep", category:"Farm", tamil:"செம்மறியாடு", img:"https://source.unsplash.com/600x400/?sheep" },
+  { name:"Horse", category:"Farm", tamil:"குதிரை", img:"https://source.unsplash.com/600x400/?horse" },
+  { name:"Pig", category:"Farm", tamil:"பன்றி", img:"https://source.unsplash.com/600x400/?pig" },
+  { name:"Rabbit", category:"Pet", tamil:"முயல்", img:"https://source.unsplash.com/600x400/?rabbit" },
+  { name:"Lion", category:"Wild", tamil:"சிங்கம்", img:"https://source.unsplash.com/600x400/?lion" },
+  { name:"Tiger", category:"Wild", tamil:"புலி", img:"https://source.unsplash.com/600x400/?tiger" },
+
+  { name:"Elephant", category:"Wild", tamil:"யானை", img:"https://source.unsplash.com/600x400/?elephant" },
+  { name:"Monkey", category:"Wild", tamil:"குரங்கு", img:"https://source.unsplash.com/600x400/?monkey" },
+  { name:"Bear", category:"Wild", tamil:"கரடி", img:"https://source.unsplash.com/600x400/?bear" },
+  { name:"Deer", category:"Wild", tamil:"மான்", img:"https://source.unsplash.com/600x400/?deer" },
+  { name:"Fox", category:"Wild", tamil:"நரி", img:"https://source.unsplash.com/600x400/?fox" },
+  { name:"Wolf", category:"Wild", tamil:"ஒநாய்", img:"https://source.unsplash.com/600x400/?wolf" },
+  { name:"Giraffe", category:"Wild", tamil:"ஒட்டகச்சிவிங்கி", img:"https://source.unsplash.com/600x400/?giraffe" },
+  { name:"Zebra", category:"Wild", tamil:"வரிக்குதிரை", img:"https://source.unsplash.com/600x400/?zebra" },
+  { name:"Kangaroo", category:"Wild", tamil:"கங்காரு", img:"https://source.unsplash.com/600x400/?kangaroo" },
+  { name:"Panda", category:"Wild", tamil:"பாண்டா", img:"https://source.unsplash.com/600x400/?panda" },
+
+  { name:"Koala", category:"Wild", tamil:"கோஆலா", img:"https://source.unsplash.com/600x400/?koala" },
+  { name:"Camel", category:"Farm", tamil:"ஒட்டகம்", img:"https://source.unsplash.com/600x400/?camel" },
+  { name:"Donkey", category:"Farm", tamil:"கழுதை", img:"https://source.unsplash.com/600x400/?donkey" },
+  { name:"Buffalo", category:"Farm", tamil:"எருமை", img:"https://source.unsplash.com/600x400/?buffalo" },
+  { name:"Ox", category:"Farm", tamil:"காளை", img:"https://source.unsplash.com/600x400/?ox" },
+  { name:"Hippopotamus", category:"Wild", tamil:"நீர்யானை", img:"https://source.unsplash.com/600x400/?hippopotamus" },
+  { name:"Rhinoceros", category:"Wild", tamil:"காண்டாமிருகம்", img:"https://source.unsplash.com/600x400/?rhinoceros" },
+  { name:"Squirrel", category:"Wild", tamil:"அணில்", img:"https://source.unsplash.com/600x400/?squirrel" },
+  { name:"Mouse", category:"Other", tamil:"சுண்டெலி", img:"https://source.unsplash.com/600x400/?mouse" },
+  { name:"Rat", category:"Other", tamil:"எலி", img:"https://source.unsplash.com/600x400/?rat" },
+
+  { name:"Hedgehog", category:"Wild", tamil:"முள்பன்றி", img:"https://source.unsplash.com/600x400/?hedgehog" },
+  { name:"Bat", category:"Wild", tamil:"வௌவால்", img:"https://source.unsplash.com/600x400/?bat" },
+  { name:"Frog", category:"Amphibian", tamil:"தவளை", img:"https://source.unsplash.com/600x400/?frog" },
+  { name:"Toad", category:"Amphibian", tamil:"தோடு தவளை", img:"https://source.unsplash.com/600x400/?toad" },
+  { name:"Crocodile", category:"Reptile", tamil:"முதலை", img:"https://source.unsplash.com/600x400/?crocodile" },
+  { name:"Alligator", category:"Reptile", tamil:"அலிகேட்டர்", img:"https://source.unsplash.com/600x400/?alligator" },
+  { name:"Turtle", category:"Reptile", tamil:"ஆமை", img:"https://source.unsplash.com/600x400/?turtle" },
+  { name:"Tortoise", category:"Reptile", tamil:"நில ஆமை", img:"https://source.unsplash.com/600x400/?tortoise" },
+  { name:"Snake", category:"Reptile", tamil:"பாம்பு", img:"https://source.unsplash.com/600x400/?snake" },
+  { name:"Lizard", category:"Reptile", tamil:"பல்லி", img:"https://source.unsplash.com/600x400/?lizard" },
+
+  { name:"Chameleon", category:"Reptile", tamil:"பச்சோந்தி", img:"https://source.unsplash.com/600x400/?chameleon" },
+  { name:"Eagle", category:"Bird", tamil:"கழுகு", img:"https://source.unsplash.com/600x400/?eagle" },
+  { name:"Owl", category:"Bird", tamil:"ஆந்தை", img:"https://source.unsplash.com/600x400/?owl" },
+  { name:"Vulture", category:"Bird", tamil:"பிணிக்கழுகு", img:"https://source.unsplash.com/600x400/?vulture" },
+  { name:"Parrot", category:"Bird", tamil:"கிளி", img:"https://source.unsplash.com/600x400/?parrot" },
+  { name:"Pigeon", category:"Bird", tamil:"புறா", img:"https://source.unsplash.com/600x400/?pigeon" },
+  { name:"Sparrow", category:"Bird", tamil:"சிட்டுக்குருவி", img:"https://source.unsplash.com/600x400/?sparrow" },
+  { name:"Peacock", category:"Bird", tamil:"மயில்", img:"https://source.unsplash.com/600x400/?peacock" },
+  { name:"Crow", category:"Bird", tamil:"காகம்", img:"https://source.unsplash.com/600x400/?crow" },
+  { name:"Hen", category:"Farm", tamil:"கோழி (பெண்)", img:"https://source.unsplash.com/600x400/?hen" },
+
+  { name:"Rooster", category:"Farm", tamil:"சேவல்", img:"https://source.unsplash.com/600x400/?rooster" },
+  { name:"Duck", category:"Farm", tamil:"வாத்து", img:"https://source.unsplash.com/600x400/?duck" },
+  { name:"Goose", category:"Farm", tamil:"அன்னப் பறவை", img:"https://source.unsplash.com/600x400/?goose" },
+  { name:"Turkey", category:"Farm", tamil:"டர்கி", img:"https://source.unsplash.com/600x400/?turkey" },
+  { name:"Swan", category:"Bird", tamil:"அன்னம்", img:"https://source.unsplash.com/600x400/?swan" },
+  { name:"Penguin", category:"Bird", tamil:"பென்குயின்", img:"https://source.unsplash.com/600x400/?penguin" },
+  { name:"Flamingo", category:"Bird", tamil:"பிங்க் நாரை", img:"https://source.unsplash.com/600x400/?flamingo" },
+  { name:"Dove", category:"Bird", tamil:"அமைதிப் புறா", img:"https://source.unsplash.com/600x400/?dove" },
+  { name:"Woodpecker", category:"Bird", tamil:"மரங்கொத்தி", img:"https://source.unsplash.com/600x400/?woodpecker" },
+  { name:"Kingfisher", category:"Bird", tamil:"மீன்கொத்தி", img:"https://source.unsplash.com/600x400/?kingfisher" },
+
+  { name:"Bee", category:"Insect", tamil:"தேனீ", img:"https://source.unsplash.com/600x400/?bee" },
+  { name:"Ant", category:"Insect", tamil:"எறும்பு", img:"https://source.unsplash.com/600x400/?ant" },
+  { name:"Butterfly", category:"Insect", tamil:"வண்ணத்துப்பூச்சி", img:"https://source.unsplash.com/600x400/?butterfly" },
+  { name:"Mosquito", category:"Insect", tamil:"கொசு", img:"https://source.unsplash.com/600x400/?mosquito" },
+  { name:"Housefly", category:"Insect", tamil:"ஈ", img:"https://source.unsplash.com/600x400/?housefly" },
+  { name:"Dragonfly", category:"Insect", tamil:"தட்டான்", img:"https://source.unsplash.com/600x400/?dragonfly" },
+  { name:"Grasshopper", category:"Insect", tamil:"வெட்டுக்கிளி", img:"https://source.unsplash.com/600x400/?grasshopper" },
+  { name:"Ladybird", category:"Insect", tamil:"லேடிபேர்டு பூச்சி", img:"https://source.unsplash.com/600x400/?ladybug" },
+  { name:"Spider", category:"Other", tamil:"சிலந்தி", img:"https://source.unsplash.com/600x400/?spider" },
+  { name:"Scorpion", category:"Other", tamil:"தேள்", img:"https://source.unsplash.com/600x400/?scorpion" },
+
+  { name:"Crab", category:"Sea", tamil:"நண்டு", img:"https://source.unsplash.com/600x400/?crab" },
+  { name:"Lobster", category:"Sea", tamil:"இறால் நண்டு", img:"https://source.unsplash.com/600x400/?lobster" },
+  { name:"Shrimp", category:"Sea", tamil:"இறால்", img:"https://source.unsplash.com/600x400/?shrimp" },
+  { name:"Starfish", category:"Sea", tamil:"நட்சத்திர மீன்", img:"https://source.unsplash.com/600x400/?starfish" },
+  { name:"Jellyfish", category:"Sea", tamil:"ஜெல்லி மீன்", img:"https://source.unsplash.com/600x400/?jellyfish" },
+  { name:"Octopus", category:"Sea", tamil:"ஆக்டோபஸ்", img:"https://source.unsplash.com/600x400/?octopus" },
+  { name:"Squid", category:"Sea", tamil:"கணவா", img:"https://source.unsplash.com/600x400/?squid" },
+  { name:"Seal", category:"Sea", tamil:"சீல் (கடல் நாய்)", img:"https://source.unsplash.com/600x400/?seal" },
+  { name:"Walrus", category:"Sea", tamil:"வால்ரஸ்", img:"https://source.unsplash.com/600x400/?walrus" },
+  { name:"Dolphin", category:"Sea", tamil:"டால்பின்", img:"https://source.unsplash.com/600x400/?dolphin" },
+
+  { name:"Whale", category:"Sea", tamil:"திமிங்கலம்", img:"https://source.unsplash.com/600x400/?whale" },
+  { name:"Shark", category:"Sea", tamil:"சுறா", img:"https://source.unsplash.com/600x400/?shark" },
+  { name:"Goldfish", category:"Sea", tamil:"பொன் மீன்", img:"https://source.unsplash.com/600x400/?goldfish" },
+  { name:"Salmon", category:"Sea", tamil:"சால்மன் மீன்", img:"https://source.unsplash.com/600x400/?salmon" },
+  { name:"Seahorse", category:"Sea", tamil:"கடல் குதிரை", img:"https://source.unsplash.com/600x400/?seahorse" },
+  { name:"Snail", category:"Other", tamil:"நத்தி", img:"https://source.unsplash.com/600x400/?snail" },
+  { name:"Earthworm", category:"Other", tamil:"மண்புழு", img:"https://source.unsplash.com/600x400/?earthworm" },
+  { name:"Leech", category:"Other", tamil:"பிழுக்கு", img:"https://source.unsplash.com/600x400/?leech" },
+  { name:"Slug", category:"Other", tamil:"சிப்பி இல்லா நத்தி", img:"https://source.unsplash.com/600x400/?slug" },
+  { name:"Mole", category:"Other", tamil:"மண் எலி", img:"https://source.unsplash.com/600x400/?mole" },
+
+  { name:"Otter", category:"Wild", tamil:"நீர்நாய்", img:"https://source.unsplash.com/600x400/?otter" },
+  { name:"Raccoon", category:"Wild", tamil:"ராக்கூன்", img:"https://source.unsplash.com/600x400/?raccoon" },
+  { name:"Hare", category:"Wild", tamil:"காட்டுமுயல்", img:"https://source.unsplash.com/600x400/?hare" },
+  { name:"Yak", category:"Farm", tamil:"யாக்", img:"https://source.unsplash.com/600x400/?yak" },
+  { name:"Hyena", category:"Wild", tamil:"குறட்டுநாய்", img:"https://source.unsplash.com/600x400/?hyena" },
+  { name:"Jackal", category:"Wild", tamil:"நரிக்குறவன்", img:"https://source.unsplash.com/600x400/?jackal" },
+  { name:"Bison", category:"Wild", tamil:"காட்டு எருமை", img:"https://source.unsplash.com/600x400/?bison" },
+  { name:"Antelope", category:"Wild", tamil:"அண்டிலோப் (மான் வகை)", img:"https://source.unsplash.com/600x400/?antelope" },
+  { name:"Porcupine", category:"Wild", tamil:"முள்ளம்பன்றி", img:"https://source.unsplash.com/600x400/?porcupine" },
+  { name:"Chimpanzee", category:"Wild", tamil:"கிம்பான்சி", img:"https://source.unsplash.com/600x400/?chimpanzee" }
+];
+
+const animalsPerPage = 4;
+let currentPage = 1;
+let currentCategory = "All";
+
+const container = document.getElementById("animalContainer");
+const pageInfo = document.getElementById("pageInfo");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const categoryFilter = document.getElementById("categoryFilter");
+
+function speakText(text, lang){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel(); // stop previous sound
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; // "en-US" or "ta-IN"
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function getFilteredAnimals(){
+  if(currentCategory === "All") return animals;
+  return animals.filter(a => a.category === currentCategory);
+}
+
+function renderPage(page){
+  const filtered = getFilteredAnimals();
+  const totalPages = Math.ceil(filtered.length / animalsPerPage) || 1;
+
+  if(page < 1) page = 1;
+  if(page > totalPages) page = totalPages;
+  currentPage = page;
+
+  container.innerHTML = "";
+  const start = (currentPage - 1) * animalsPerPage;
+  const pageAnimals = filtered.slice(start, start + animalsPerPage);
+
+  pageAnimals.forEach(animal => {
+    const card = document.createElement("div");
+    card.className = "animal-card";
+
+    card.innerHTML = `
+      <img class="animal-photo" src="${animal.img}" alt="${animal.name}">
+      <div class="animal-name">${animal.name}</div>
+      <div class="animal-name-tamil">தமிழ்: ${animal.tamil}</div>
+      <div>
+        <button class="audio-btn audio-en">🔊 English</button>
+        <button class="audio-btn audio-ta">🔊 தமிழ்</button>
+      </div>
+    `;
+
+    card.querySelector(".audio-en").addEventListener("click", () => speakText(animal.name, "en-US"));
+    card.querySelector(".audio-ta").addEventListener("click", () => speakText(animal.tamil, "ta-IN"));
+
+    container.appendChild(card);
+  });
+
+  pageInfo.textContent = `Page ${currentPage} of ${totalPages} • ${filtered.length} animals`;
+  prevBtn.disabled = currentPage === 1;
+  nextBtn.disabled = currentPage === totalPages;
+}
+
+prevBtn.onclick = () => renderPage(currentPage - 1);
+nextBtn.onclick = () => renderPage(currentPage + 1);
+
+categoryFilter.onchange = () => {
+  currentCategory = categoryFilter.value;
+  renderPage(1);
+};
+
+renderPage(1);
+</script>
+</body>
+</html>
